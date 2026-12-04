@@ -44,6 +44,17 @@ jobs:
           mkdir -p ~/.android
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ~/.android/debug.keystore
 
+      - name: Android Lint band karo (lint crash se bachne ke liye)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/no-lint.gradle <<'EOF'
+          allprojects {
+            tasks.configureEach { t ->
+              if (t.name.startsWith('lint')) { t.enabled = false }
+            }
+          }
+          EOF
+
       - run: flutter pub get
 
       - name: APK build
@@ -63,4 +74,3 @@ jobs:
           name: DG Khata v${{ github.event.inputs.version }}
           files: dg_khata.apk
           generate_release_notes: true
-          
