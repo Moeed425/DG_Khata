@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DG Khata - Download</title>
+<style>
+  :root { --o:#A53600; --g:#006D30; --bg:#FFF8F6; --t:#261814; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--t); }
+  header { background:var(--o); color:#fff; padding:56px 20px; text-align:center; }
+  header h1 { margin:0 0 8px; font-size:2.4rem; }
+  header p { margin:0; opacity:.9; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 60px; }
+  .btn { display:block; text-align:center; background:var(--g); color:#fff; text-decoration:none;
+         padding:18px; border-radius:40px; font-size:1.2rem; font-weight:700; margin:-28px auto 8px; max-width:420px;
+         box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .ver { text-align:center; font-size:.9rem; margin-bottom:28px; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  .card { background:#fff; border-radius:16px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  .card b { color:var(--o); }
+  h2 { color:var(--o); }
+  ol li { margin-bottom:6px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1D100C; --t:#F7DDD5; } .card { background:#2b1a15; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>DG Khata</h1>
+  <p>Dukaan ka digital hisab — bina internet bhi chalta hai</p>
+</header>
+<main>
+  <a id="dl" class="btn" href="#">APK Download Karein</a>
+  <div class="ver" id="ver">Latest version load ho raha hai...</div>
+
+  <div class="grid">
+    <div class="card"><b>Offline Khata</b><br>Net ke baghair udhaar likhein, net aate hi auto sync.</div>
+    <div class="card"><b>WhatsApp Reminder</b><br>Ek tap me customer ko yaad dehani.</div>
+    <div class="card"><b>PDF Report</b><br>Poora hisab PDF me share karein.</div>
+    <div class="card"><b>PIN + Fingerprint</b><br>Aap ka khata mehfooz.</div>
+  </div>
+
+  <h2>Install kaise karein</h2>
+  <ol>
+    <li>Upar wala button dabayein, APK download hogi.</li>
+    <li>Download hui file kholein. Agar phone pooche to "Install unknown apps" allow karein.</li>
+    <li>App kholein aur Google se login karein.</li>
+  </ol>
+</main>
+<script>
+  // GitHub Pages URL se owner/repo khud pehchan leta hai: https://OWNER.github.io/REPO/
+  const owner = location.hostname.split('.')[0];
+  const repo = location.pathname.split('/')[1];
+  const dl = document.getElementById('dl'), ver = document.getElementById('ver');
+  if (!repo) { ver.textContent = 'Releases page se download karein.'; }
+  else {
+    dl.href = `https://github.com/${owner}/${repo}/releases/latest`;
+    fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`)
+      .then(r => r.json())
+      .then(j => {
+        const apk = (j.assets || []).find(a => a.name.endsWith('.apk'));
+        if (apk) dl.href = apk.browser_download_url;
+        ver.textContent = 'Latest version: ' + (j.tag_name || '');
+      })
+      .catch(() => { ver.textContent = ''; });
+  }
+</script>
+</body>
+</html>
