@@ -1,37 +1,80 @@
-name: Unzip Project
+name: Build APK
 
-# Repo me koi bhi .zip upload karein (naam kuch bhi ho), ye khud usay khol deta hai
+# Actions tab > Build APK > Run workflow > version likhein (jaise 1.0.0)
 on:
-  push:
-    paths:
-      - '*.zip'
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number (jaise 1.0.0 ya 1.0.1)'
+        required: true
+        default: '1.0.0'
 
 permissions:
   contents: write
 
 jobs:
-  unzip:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Zip kholo aur files commit karo
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Android project banao
         run: |
-          shopt -s nullglob
-          zips=(*.zip)
-          if [ ${#zips[@]} -eq 0 ]; then
-            echo "Koi zip file nahi mili"
-            exit 1
-          fi
-          for f in "${zips[@]}"; do
-            echo "Khol rahe hain: $f"
-            unzip -o "$f"
-            git rm -f "$f"
-          done
-          rm -rf __MACOSX
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add -A
-          git commit -m "Project files unzip ho gayi" || echo "Kuch change nahi"
-          git push
+          mkdir -p /tmp/bak
+          cp -r lib /tmp/bak/lib
+          cp pubspec.yaml /tmp/bak/pubspec.yaml
+          flutter create . --platforms=android --org com.dgkhata --project-name dg_khata
+          rm -rf lib test
+          cp -r /tmp/bak/lib ./lib
+          cp /tmp/bak/pubspec.yaml ./pubspec.yaml
+          python3 tools/patch_android.py
+
+      - name: Fixed signing key lagao
+        run: |
+          mkdir -p ~/.android
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ~/.android/debug.keystore
+
+      - name: Android Lint band karo (lint crash se bachne ke liye)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/no-lint.gradle <<'EOF'
+          allprojects {
+            tasks.configureEach { t ->
+              if (t.name.startsWith('lint')) { t.enabled = false }
+            }
+          }
+          EOF
+
+      - run: flutter pub get
+
+      - name: App icon banao (logo se)
+        run: dart run flutter_launcher_icons
+
+      - name: APK build
+        run: |
+          flutter build apk --release \
+            --build-name=${{ github.event.inputs.version }} \
+            --build-number=${{ github.run_number }} \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=GITHUB_REPO=${{ github.repository }}
+          mv build/app/outputs/flutter-apk/app-release.apk dg_khata.apk
+
+      - name: GitHub Release banao
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.event.inputs.version }}
+          name: DG Khata v${{ github.event.inputs.version }}
+          files: dg_khata.apk
+          generate_release_notes: true
+          
