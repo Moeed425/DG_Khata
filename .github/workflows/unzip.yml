@@ -1,10 +1,10 @@
 name: Unzip Project
 
-# Jab aap repo me dg_khata_project.zip upload karte hain, ye khud usay khol deta hai
+# Repo me koi bhi .zip upload karein (naam kuch bhi ho), ye khud usay khol deta hai
 on:
   push:
     paths:
-      - 'dg_khata_project.zip'
+      - '*.zip'
   workflow_dispatch:
 
 permissions:
@@ -18,9 +18,18 @@ jobs:
 
       - name: Zip kholo aur files commit karo
         run: |
-          unzip -o dg_khata_project.zip
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "Koi zip file nahi mili"
+            exit 1
+          fi
+          for f in "${zips[@]}"; do
+            echo "Khol rahe hain: $f"
+            unzip -o "$f"
+            git rm -f "$f"
+          done
           rm -rf __MACOSX
-          git rm -f dg_khata_project.zip
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add -A
