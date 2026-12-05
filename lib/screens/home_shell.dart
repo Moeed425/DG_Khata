@@ -8,8 +8,10 @@ import '../core/theme.dart';
 import '../core/update/update_service.dart';
 import '../core/util.dart';
 import '../core/widgets/online_badge.dart';
+import 'bills_screen.dart';
 import 'customers_screen.dart';
 import 'khata_entry_screen.dart';
+import 'pos_screen.dart';
 import 'product_form_screen.dart';
 import 'products_screen.dart';
 import 'reports_screen.dart';
@@ -79,6 +81,7 @@ class DashboardTab extends StatelessWidget {
       'customers': await db.customerCount(uid),
       'today': await db.todayEntries(uid),
       'low': await db.lowStock(uid),
+      'sales': await db.todaySales(uid),
     };
   }
 
@@ -115,7 +118,22 @@ class DashboardTab extends StatelessWidget {
                 onTap: () => onGo(1),
               ),
             ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.point_of_sale, color: AppColors.green),
+                title: Text(tr('Aaj ki Sale')),
+                trailing: Text(money(d['sales'] as double),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.green)),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BillsScreen())),
+              ),
+            ),
             const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PosScreen())),
+              icon: const Icon(Icons.receipt_long),
+              label: Text(tr('Quick Bill (POS)')),
+            ),
+            const SizedBox(height: 12),
             Row(children: [
               Expanded(child: _Action(Icons.add_circle, tr('Nayi Entry'), () => onGo(3))),
               const SizedBox(width: 12),

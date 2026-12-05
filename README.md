@@ -135,3 +135,11 @@ Settings -> Admin Panel:
 ---------------------------------------------------------------
 Quick Bill/POS, Easypaisa/JazzCash/Raast QR, Supplier (Dealer) Khata, Staff/Munshi access,
 Splash screen animation. Baaqi saari screens aur features is zip me hain.
+
+---------------------------------------------------------------
+## POS (Quick Bill) UPDATE
+---------------------------------------------------------------
+1. Supabase SQL Editor me `supabase_dg_khata_pos_tables.sql` paste karke Run karein (2 nayi tables).
+2. GitHub par naya `dg_khata_project.zip` upload karein (Add file > Upload files). Unzip workflow purani files ko naya kar dega.
+3. Actions > Build APK > Run workflow > naya version (jaise 1.1.0).
+4. Purani app par naya APK seedha install ho jati hai, purana data safe rehta hai.

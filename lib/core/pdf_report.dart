@@ -1,3 +1,4 @@
+import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'util.dart';
@@ -57,5 +58,42 @@ class PdfReport {
       ],
     ));
     await Printing.sharePdf(bytes: await doc.save(), filename: 'hisab_${customer['name']}.pdf');
+  }
+
+  /// 80mm roll parchee (thermal printer / PDF share)
+  static Future<void> receipt({
+    required String shop,
+    required Map<String, Object?> bill,
+    required List<Map<String, Object?>> items,
+  }) async {
+    final doc = pw.Document();
+    final discount = (bill['discount'] as num).toDouble();
+    pw.Widget row(String a, String b, {bool bold = false}) => pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Expanded(child: pw.Text(a, style: pw.TextStyle(fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal))),
+            pw.Text(b, style: pw.TextStyle(fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
+          ],
+        );
+    doc.addPage(pw.Page(
+      pageFormat: PdfPageFormat.roll80,
+      build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.Center(child: pw.Text(shop, style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold))),
+        pw.Center(child: pw.Text('Bill #${bill['bill_no']}')),
+        pw.Text(fmtDate('${bill['bill_date']}')),
+        if ((bill['customer_name'] as String?)?.isNotEmpty == true) pw.Text('Customer: ${bill['customer_name']}'),
+        pw.Divider(),
+        ...items.map((i) => row('${i['name']} x${i['qty']}', money(i['line_total'] as num))),
+        pw.Divider(),
+        if (discount > 0) row('Subtotal', money(bill['subtotal'] as num)),
+        if (discount > 0) row('Discount', '- ${money(discount)}'),
+        row('KUL BILL', money(bill['total'] as num), bold: true),
+        pw.SizedBox(height: 4),
+        pw.Text(bill['payment_type'] == 'udhaar' ? 'Udhaar (khate me)' : 'Cash'),
+        pw.SizedBox(height: 10),
+        pw.Center(child: pw.Text('Shukriya!')),
+      ]),
+    ));
+    await Printing.sharePdf(bytes: await doc.save(), filename: 'parchee_${bill['bill_no']}.pdf');
   }
 }

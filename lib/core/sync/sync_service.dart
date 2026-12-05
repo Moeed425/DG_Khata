@@ -15,7 +15,7 @@ class SyncService {
   SyncService._();
   static final SyncService instance = SyncService._();
 
-  static const _tables = ['customers', 'products', 'khata_entries']; // order zaroori hai
+  static const _tables = ['customers', 'products', 'khata_entries', 'bills', 'bill_items']; // order zaroori hai
 
   final _db = LocalDb.instance;
 
@@ -24,6 +24,8 @@ class SyncService {
     'customers': 'dg_khata_customers',
     'products': 'dg_khata_products',
     'khata_entries': 'dg_khata_transactions',
+    'bills': 'dg_khata_bills',
+    'bill_items': 'dg_khata_bill_items',
   };
   SupabaseClient get _sb => Supabase.instance.client;
 

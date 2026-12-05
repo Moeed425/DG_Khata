@@ -60,4 +60,13 @@ const _ur = <String, String>{
   'Add Product': 'پروڈکٹ شامل کریں',
   'Enter PIN': 'پن درج کریں',
   'Check Update': 'اپڈیٹ چیک کریں',
+  'Quick Bill (POS)': 'کوئیک بل (پی او ایس)',
+  'Quick Bill': 'کوئیک بل',
+  'Bills': 'بلز',
+  'Aaj ki Sale': 'آج کی سیل',
+  'Print Parchee': 'پرچی پرنٹ کریں',
+  'WhatsApp Bill': 'واٹس ایپ بل',
+  'Cash': 'کیش',
+  'Udhaar': 'ادھار',
+  'Kul Bill': 'کل بل',
 };

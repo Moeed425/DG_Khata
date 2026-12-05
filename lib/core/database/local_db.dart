@@ -17,13 +17,18 @@ class LocalDb {
     'customers': ['id', 'user_id', 'name', 'phone', 'address', 'is_deleted', 'created_at', 'updated_at'],
     'products': ['id', 'user_id', 'name', 'price', 'stock', 'image_url', 'is_deleted', 'created_at', 'updated_at'],
     'khata_entries': ['id', 'user_id', 'customer_id', 'type', 'amount', 'note', 'entry_date', 'is_deleted', 'created_at', 'updated_at'],
+    'bills': ['id', 'user_id', 'bill_no', 'customer_id', 'customer_name', 'subtotal', 'discount', 'total', 'payment_type', 'note', 'bill_date', 'is_deleted', 'created_at', 'updated_at'],
+    'bill_items': ['id', 'user_id', 'bill_id', 'product_id', 'name', 'price', 'qty', 'line_total', 'is_deleted', 'created_at', 'updated_at'],
   };
 
   Future<Database> _open() async {
     final path = join(await getDatabasesPath(), 'dg_khata.db');
     return openDatabase(
       path,
-      version: 1,
+      version: 2,
+      onUpgrade: (d, oldV, newV) async {
+        if (oldV < 2) await _createPosTables(d); // purane users ka data safe rehta hai
+      },
       onConfigure: (d) => d.execute('PRAGMA foreign_keys = ON'),
       onCreate: (d, v) async {
         await d.execute('''
@@ -66,6 +71,7 @@ class LocalDb {
             updated_at TEXT NOT NULL,
             sync_status INTEGER NOT NULL DEFAULT 0
           )''');
+        await _createPosTables(d);
         // Sync ka "last pull" time yahan rakhte hain
         await d.execute('CREATE TABLE sync_meta (key TEXT PRIMARY KEY, value TEXT)');
         await d.execute('CREATE INDEX idx_c_sync ON customers(sync_status)');
@@ -74,6 +80,46 @@ class LocalDb {
         await d.execute('CREATE INDEX idx_e_cust ON khata_entries(customer_id)');
       },
     );
+  }
+
+  /// POS (Quick Bill) tables
+  static Future<void> _createPosTables(Database d) async {
+    await d.execute('''
+      CREATE TABLE IF NOT EXISTS bills (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        bill_no TEXT NOT NULL,
+        customer_id TEXT,
+        customer_name TEXT,
+        subtotal REAL NOT NULL DEFAULT 0,
+        discount REAL NOT NULL DEFAULT 0,
+        total REAL NOT NULL DEFAULT 0,
+        payment_type TEXT NOT NULL DEFAULT 'cash',
+        note TEXT,
+        bill_date TEXT NOT NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        sync_status INTEGER NOT NULL DEFAULT 0
+      )''');
+    await d.execute('''
+      CREATE TABLE IF NOT EXISTS bill_items (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        bill_id TEXT NOT NULL,
+        product_id TEXT,
+        name TEXT NOT NULL,
+        price REAL NOT NULL DEFAULT 0,
+        qty INTEGER NOT NULL DEFAULT 1,
+        line_total REAL NOT NULL DEFAULT 0,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        sync_status INTEGER NOT NULL DEFAULT 0
+      )''');
+    await d.execute('CREATE INDEX IF NOT EXISTS idx_b_sync ON bills(sync_status)');
+    await d.execute('CREATE INDEX IF NOT EXISTS idx_bi_sync ON bill_items(sync_status)');
+    await d.execute('CREATE INDEX IF NOT EXISTS idx_bi_bill ON bill_items(bill_id)');
   }
 
   static String now() => DateTime.now().toUtc().toIso8601String();
