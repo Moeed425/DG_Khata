@@ -69,6 +69,30 @@ class UpdateService {
     }
   }
 
+  /// Settings > Check Update ke liye: saaf wajah batata hai (kyun popup nahi aaya)
+  static Future<String> diagnose() async {
+    if (repoFull.isEmpty) return 'Is APK me GitHub repo set nahi hai (GITHUB_REPO khali). Build.yml se dobara build karein.';
+    try {
+      final current = (await PackageInfo.fromPlatform()).version;
+      final res = await http
+          .get(Uri.parse('https://api.github.com/repos/$repoFull/releases/latest'),
+              headers: {'Accept': 'application/vnd.github+json'})
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode == 404) {
+        return 'GitHub ($repoFull) par koi Release nahi mili. Release na bani ho ya repo Private ho.';
+      }
+      if (res.statusCode != 200) return 'GitHub ne error diya: ${res.statusCode}';
+      final json = jsonDecode(res.body) as Map<String, dynamic>;
+      final latest = (json['tag_name'] as String).replaceFirst(RegExp(r'^v'), '');
+      final hasApk = (json['assets'] as List).any((a) => (a['name'] as String).toLowerCase().endsWith('.apk'));
+      return 'Installed version: $current\nGitHub latest: $latest\n'
+          '${compareVersions(latest, current) > 0 ? 'Update available hai.' : 'App pehle se latest hai.'}'
+          '${hasApk ? '' : '\nWarning: Release me .apk file nahi hai.'}';
+    } catch (_) {
+      return 'Internet ya GitHub se connection nahi hua.';
+    }
+  }
+
   /// Home screen initState me call karo:  UpdateService.checkAndPrompt(context);
   static Future<void> checkAndPrompt(BuildContext context) async {
     final info = await check();

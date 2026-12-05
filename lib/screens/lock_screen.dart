@@ -51,7 +51,10 @@ class _LockScreenState extends State<LockScreen> {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const Icon(Icons.lock, size: 64, color: AppColors.orange),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset('assets/logo.png', width: 80, height: 80),
+            ),
             const SizedBox(height: 16),
             Text(tr('Enter PIN'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             const SizedBox(height: 24),

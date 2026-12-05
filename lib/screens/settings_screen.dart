@@ -122,7 +122,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             final info = await UpdateService.check();
             if (!context.mounted) return;
             if (info == null) {
-              snack(context, 'App up-to-date hai (ya internet nahi)');
+              final why = await UpdateService.diagnose();
+              if (!context.mounted) return;
+              showDialog(
+                context: context,
+                builder: (_) => AlertDialog(
+                  title: Text(tr('Check Update')),
+                  content: Text(why),
+                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+                ),
+              );
             } else {
               UpdateService.checkAndPrompt(context);
             }

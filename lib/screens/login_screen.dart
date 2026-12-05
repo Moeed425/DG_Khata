@@ -30,10 +30,9 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Container(
-              width: 96, height: 96,
-              decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(28)),
-              child: const Icon(Icons.menu_book, color: Colors.white, size: 52),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: Image.asset('assets/logo.png', width: 120, height: 120),
             ),
             const SizedBox(height: 20),
             const Text('DG Khata', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.orange)),
