@@ -17,6 +17,7 @@ class CustomersScreen extends StatefulWidget {
 }
 
 class _CustomersScreenState extends State<CustomersScreen> {
+  final _searchCtrl = TextEditingController();
   String _q = '';
 
   @override
@@ -36,8 +37,21 @@ class _CustomersScreenState extends State<CustomersScreen> {
         Padding(
           padding: const EdgeInsets.all(12),
           child: TextField(
-            decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr('Search')),
-            onChanged: (v) => setState(() => _q = v.toLowerCase()),
+            controller: _searchCtrl,
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: '${tr('Search')} (${tr('Name')} / ${tr('Phone')})',
+              suffixIcon: _q.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(() {
+                        _searchCtrl.clear();
+                        _q = '';
+                      }),
+                    ),
+            ),
+            onChanged: (v) => setState(() => _q = v.trim().toLowerCase()),
           ),
         ),
         Expanded(

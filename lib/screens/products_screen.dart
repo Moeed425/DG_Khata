@@ -17,6 +17,8 @@ class ProductsScreen extends StatefulWidget {
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
+  final _search = TextEditingController();
+  String _q = '';
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -30,14 +32,36 @@ class _ProductsScreenState extends State<ProductsScreen> {
           setState(() {});
         },
       ),
-      body: ValueListenableBuilder<int>(
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          child: TextField(
+            controller: _search,
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: '${tr('Search')} (${tr('Product')})',
+              suffixIcon: _q.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(() {
+                        _search.clear();
+                        _q = '';
+                      }),
+                    ),
+            ),
+            onChanged: (v) => setState(() => _q = v.trim().toLowerCase()),
+          ),
+        ),
+        Expanded(
+          child: ValueListenableBuilder<int>(
         valueListenable: SyncService.instance.dataVersion,
         builder: (_, __, ___) => FutureBuilder<List<Map<String, Object?>>>(
           future: LocalDb.instance.products(AuthService.uid),
           builder: (context, snap) {
             if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-            final list = snap.data!;
-            if (list.isEmpty) return const Center(child: Text('Koi product nahi'));
+            final list = snap.data!.where((p) => '${p['name']}'.toLowerCase().contains(_q)).toList();
+            if (list.isEmpty) return Center(child: Text(_q.isEmpty ? 'Koi product nahi' : 'Is naam ka koi product nahi mila'));
             return ListView.builder(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
               itemCount: list.length,
@@ -69,7 +93,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
             );
           },
         ),
-      ),
+      )),
+      ]),
     );
   }
 }
